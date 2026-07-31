@@ -20,6 +20,7 @@ return {
 				"css",
 				"json",
 				"gitignore",
+                "bash",
 			}
 
 			local group = vim.api.nvim_create_augroup("PtahaOSTreesitter", { clear = true })
