@@ -19,27 +19,27 @@ return {
             { "mason-org/mason.nvim", opts = {} },
             "mason-org/mason-lspconfig.nvim",
         },
+        config = function()
+            vim.lsp.config("clangd", {
+                cmd = { "clangd", "--background-index", "--clang-tidy", },
+            })
+            vim.lsp.config("gopls", {
+                settings = { gopls = { staticcheck = true, gofumpt = true, }, },
+            })
+
+            require("mason-lspconfig").setup({
+                ensure_installed = { "lua_ls", "clangd", "bashls", "gopls", },
+                automatic_enable = { exclude = { "rust-analyzer", }, },
+            })
+
+            vim.diagnostic.config({
+                virtual_text = true,
+                severity_sort = true,
+                float = { border = "rounded", source = true, },
+            })
+        end,
     },
 
-	config = function()
-        vim.lsp.config("clangd", {
-            cmd = { "clangd", "--background-index", "--clang-tidy", },
-        })
-        vim.lsp.gopls("gopls", {
-            settings = { gopls = { staticcheck = true, gofumpt = true, }, },
-        })
-
-        require("mason-lspconfig").setup({
-            ensure_installed = { "lua_ls", "clangd", "bashls", "gopls", },
-            automatic_enable = { exclude = { "rust-analyzer", }, },
-        })
-
-        vim.diagnostic.config({
-            virtual_text = true,
-            severity_sort = true,
-            float = { border = "rounded", source = true, },
-        })
-    end,
 
     {
         "mrcjkb/rustaceanvim",
@@ -48,6 +48,8 @@ return {
     },
     {
         "stevearc/conform.nvim",
+        event = "BufWritePre", -- без этого format_on_save молчит до первого <leader>f
+        cmd = "ConformInfo",
         opts = {
             formatters_by_ft = {
                 rust = { "rustfmt" },
@@ -64,10 +66,13 @@ return {
             end,
         },
         keys = {
-            { "<leader>f", function() 
-                require("conform").format({ lsp_format = "fallback" }) 
-            end, 
-            mode = { "n", "x" } },
+            { 
+                "<leader>f", 
+                function() 
+                    require("conform").format({ lsp_format = "fallback" }) 
+                end, 
+                mode = { "n", "x" } 
+            },
         },
     },
 }
