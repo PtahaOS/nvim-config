@@ -1,5 +1,5 @@
 vim.g.mapleader = " "
-map = vim.keymap.set
+local map = vim.keymap.set
 
 map("n", "<leader>e", vim.cmd.Oil)
 
@@ -12,17 +12,17 @@ map("n", "<C-u>", "<C-u>zz")
 map("n", "n", "nzzzv")
 map("n", "N", "Nzzzv")
 
-map("n", "<leader>p", "\"+p")
+map("n", "<leader>p", '"+p')
 
-map("n", "<leader>y", "\"+y")
-map("v", "<leader>y", "\"+y")
-map("n", "<leader>Y", "\"+Y")
+map("n", "<leader>y", '"+y')
+map("v", "<leader>y", '"+y')
+map("n", "<leader>Y", '"+Y')
 
-map("n", "<leader>d", "\"_d")
-map("v", "<leader>d", "\"_d")
+map("n", "<leader>d", '"_d')
+map("v", "<leader>d", '"_d')
 
-map("n", "<C-k>", "<cmd>cnext<CR>zz")
-map("n", "<C-j>", "<cmd>cprev<CR>zz")
+--map("n", "<C-k>", "<cmd>cnext<CR>zz")
+--map("n", "<C-j>", "<cmd>cprev<CR>zz")
 map("n", "<leader>k", "<cmd>lnext<CR>zz")
 map("n", "<leader>j", "<cmd>lprev<CR>zz")
 
@@ -39,6 +39,5 @@ map("x", ">", ">gv")
 
 map("n", "<leader>w", "<cmd>w<CR>")
 map("n", "<leader>th", function()
-    vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enable())
+    vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled())
 end)
-

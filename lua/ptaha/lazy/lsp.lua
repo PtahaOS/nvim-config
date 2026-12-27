@@ -21,31 +21,41 @@ return {
         },
         config = function()
             vim.lsp.config("clangd", {
-                cmd = { "clangd", "--background-index", "--clang-tidy", },
+                cmd = { "clangd", "--background-index", "--clang-tidy" },
+                before_init = function(params, config)
+                    -- флаги для файлов без compile_commands.json
+                    local root = config.root_dir or vim.fn.getcwd()
+                    params.initializationOptions = {
+                        fallbackFlags = {
+                            "-xc", -- .h тоже разбирать как C
+                            "-Wall",
+                            "-Wextra",
+                            "-Wno-pragma-once-outside-header",
+                            "-I" .. root,
+                            "-I" .. root .. "/include",
+                            "-I" .. root .. "/src",
+                        },
+                    }
+                end,
             })
             vim.lsp.config("gopls", {
-                settings = { gopls = { staticcheck = true, gofumpt = true, }, },
+                settings = { gopls = { staticcheck = true, gofumpt = true } },
             })
 
             require("mason-lspconfig").setup({
-                ensure_installed = { "lua_ls", "clangd", "bashls", "gopls", },
-                automatic_enable = { exclude = { "rust-analyzer", }, },
+                ensure_installed = { "lua_ls", "clangd", "bashls", "gopls" },
+                automatic_enable = { exclude = { "rust_analyzer" } },
             })
+            vim.lsp.enable("clangd")
 
             vim.diagnostic.config({
                 virtual_text = true,
                 severity_sort = true,
-                float = { border = "rounded", source = true, },
+                float = { border = "rounded", source = true },
             })
         end,
     },
 
-
-    {
-        "mrcjkb/rustaceanvim",
-        version = "^9",
-        lazy = false,
-    },
     {
         "stevearc/conform.nvim",
         event = "BufWritePre", -- без этого format_on_save молчит до первого <leader>f
@@ -61,17 +71,19 @@ return {
             },
             format_on_save = function(buf)
                 -- C вручную: чужой код без .clang-format лучше не трогать
-                if vim.bo[buf].filetype == "c" then return end
+                if vim.bo[buf].filetype == "c" then
+                    return
+                end
                 return { timeout_ms = 1000, lsp_format = "fallback" }
             end,
         },
         keys = {
-            { 
-                "<leader>f", 
-                function() 
-                    require("conform").format({ lsp_format = "fallback" }) 
-                end, 
-                mode = { "n", "x" } 
+            {
+                "<leader>f",
+                function()
+                    require("conform").format({ lsp_format = "fallback" })
+                end,
+                mode = { "n", "x" },
             },
         },
     },
